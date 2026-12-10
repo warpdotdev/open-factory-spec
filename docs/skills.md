@@ -1,12 +1,10 @@
 # Skills (`skills/` & `workers/<name>/skills/`)
 
-**Skills** package repeatable domain knowledge, playbooks, scripts, and checklists that workers load on demand when a task matches a skill's description.
+**Skills** package repeatable procedures, domain knowledge, and checklists that workers load on demand when a task matches a skill's description. The Open Factory Spec uses the open [Agent Skills (`SKILL.md`)](https://github.com/agentskills/agentskills) format.
 
-`factory.yaml` adopts the open [Agent Skills (`SKILL.md`)](https://github.com/agentskills/agentskills) directory convention and adds two scoping levels so teams can share common procedures across an entire Factory while keeping specialized workflows scoped to individual workers.
-
-- **Factory-wide path:** `skills/<skill-name>/SKILL.md` (visible to every worker)
-- **Worker-scoped path:** `workers/<worker-name>/skills/<skill-name>/SKILL.md` (visible only to `<worker-name>`)
-- **Normative rules:** [`SPEC.md` §2 & §4 (Skills Precedence)](../SPEC.md#skills-precedence)
+- **Factory-wide path:** `skills/<skill-name>/SKILL.md`
+- **Worker-scoped path:** `workers/<worker-name>/skills/<skill-name>/SKILL.md`
+- **Specification:** [`SPEC.md` §2 & §4 (Skills Precedence)](../SPEC.md#skills-precedence)
 
 ---
 
@@ -30,9 +28,11 @@ Establish what is true from evidence before recommending a code change:
 
 ---
 
-## Scoping & Precedence
+## Overview
 
-1. **Worker-scoped skills (`workers/<name>/skills/**`)** — Loaded only by that worker. Keeps role-specific instructions (for example, a strict PR `review-checklist` or a migration runbook) out of unrelated workers' context windows.
-2. **Factory-wide skills (`skills/**`)** — Shared across every worker in the Factory (for example, repository conventions, incident triage, or internal CLI usage).
+- **Shared vs. role-specific:** Skills under `skills/` are available to every worker in the factory; skills under `workers/<name>/skills/` are visible only to that worker, keeping specialized playbooks out of other workers' context.
+- **Precedence:** When a worker-scoped skill and a factory-wide skill share the same name, the worker-scoped skill wins for that worker.
 
-If a worker-scoped skill and a Factory-wide skill declare the same name, the **worker-scoped skill takes precedence** for that worker.
+## Further reading
+
+For more detail on how skills are discovered, scoped, and shared within Warp Factories, see [Factory Skills](https://docs.warp.dev/factories/factory-skills/) in the Warp documentation.

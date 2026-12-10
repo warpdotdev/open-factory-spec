@@ -1,10 +1,10 @@
 # Scorers (`scorers/<slug>/scorer.md`)
 
-**Scorers** evaluate the quality of completed Factory work against a written rubric. They give engineering teams continuous visibility into whether workers and Blueprint stages are meeting quality bars—and whether prompt, skill, or model changes improve or degrade output over time.
+**Scorers** use LLM-as-a-judge rubrics to grade completed factory conversations, giving teams continuous visibility into code quality, test coverage, and agent efficiency over time.
 
-- **Path:** `scorers/<slug>/scorer.md` (`<slug>` is a stable path; `name` is the unique display identity)
+- **Path:** `scorers/<slug>/scorer.md`
 - **Schema:** [`schemas/scorer.schema.json`](../schemas/scorer.schema.json)
-- **Normative rules:** [`SPEC.md` §3, §4, & §5.7](../SPEC.md#57-scorers-scorersslugscorermd)
+- **Specification:** [`SPEC.md` §3, §4, & §5.7](../SPEC.md#57-scorers-scorersslugscorermd)
 
 ---
 
@@ -16,7 +16,6 @@ name: Implementation Code Quality
 description: Evaluates whether implementation runs produce merge-ready diffs with test evidence.
 stages:
   - implement
-output: classification
 labels:
   - value: approve
     score: 1.0
@@ -41,19 +40,11 @@ Evaluate the completed `implement` stage run as a strict maintainer:
 
 ---
 
-## Key Concepts
+## Overview
 
-### Evaluation Scope
-Every scorer targets **exactly one** scope (mutually exclusive):
-- **`workers`** — Scores runs completed by the listed worker names.
-- **`stages`** — Scores runs completed at the listed [`blueprint`](./blueprints.md) stage names (requires a Blueprint in `factory.yaml`).
-- **`scopeMode: task`** — Scores the end-to-end logical task tree across all workers and stages involved.
+- **Rubric + classification:** YAML frontmatter defines which [`workers`](./workers.md), [`blueprint`](./blueprints.md) stages, or end-to-end tasks to evaluate, the possible classification labels (`0`–`1`), the passing threshold, and what percentage of runs to sample; the Markdown body defines the judging rubric.
+- **Independent judge configuration:** Scorers inherit their default model and sandbox from `scorerDefaults` in [`factory.yaml`](./factory.md), separate from production coding workers.
 
-### Classification Labels & Passing Threshold
-- `labels` defines at least two unique classification outcomes, each mapped to a numeric `score` in `[0, 1]`.
-- `passingScore` sets the threshold in `[0, 1]` considered passing. To ensure the rubric can both pass and fail work, at least one label must score `>= passingScore` and at least one must score `< passingScore`.
-- `samplingRate` controls the percentage (`0`–`100`, default `100`) of eligible runs evaluated automatically.
-- The Markdown body after the frontmatter fence is the **required** evaluation rubric.
+## Further reading
 
-### Separate Inheritance Chain
-Scorers inherit `model`, `runner`, `secrets`, and `mcpServers` from `factory.yaml` → `scorerDefaults`—**never** from `workerDefaults`—so teams can use a fast, dedicated judge model or isolated environment without coupling evaluation settings to production coding workers.
+For more detail on how scoring and self-improvement loops are implemented within Warp Factories, see [Configuring Scorers](https://docs.warp.dev/factories/measure-and-improve/scorers/) in the Warp documentation and [Using LLM-as-a-judge to score and improve your software factory](https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory).

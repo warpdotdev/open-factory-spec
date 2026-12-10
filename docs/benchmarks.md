@@ -1,13 +1,11 @@
 # Benchmarks (`benchmarks/<suite-slug>/`)
 
-**Benchmarks** let teams systematically test and compare models, harnesses, prompts, and workflow changes against reproducible engineering tasks from their own repositories.
+**Benchmarks** replay repeatable engineering tasks from your own repositories across different worker models and harnesses so you can compare quality, latency, and cost before changing your factory's configuration.
 
-Each benchmark suite pairs a `suite.yaml` manifest—defining what part of the Factory is under test and which worker configurations to compare—with one or more task files under `tasks/<task-slug>.yaml` pinned to exact Git commit SHAs.
-
-- **Suite path:** `benchmarks/<suite-slug>/suite.yaml` (`name` is the unique suite identity)
-- **Task path:** `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` (`<task-slug>` is referenced in `suite.yaml`)
+- **Suite path:** `benchmarks/<suite-slug>/suite.yaml`
+- **Task path:** `benchmarks/<suite-slug>/tasks/<task-slug>.yaml`
 - **Schemas:** [`schemas/benchmark-suite.schema.json`](../schemas/benchmark-suite.schema.json), [`schemas/benchmark-task.schema.json`](../schemas/benchmark-task.schema.json)
-- **Normative rules:** [`SPEC.md` §5.8](../SPEC.md#58-benchmarks-benchmarkssuite-slugsuiteyaml--taskstask-slugyaml)
+- **Specification:** [`SPEC.md` §5.8](../SPEC.md#58-benchmarks-benchmarkssuite-slugsuiteyaml--taskstask-slugyaml)
 
 ---
 
@@ -19,11 +17,8 @@ Each benchmark suite pairs a `suite.yaml` manifest—defining what part of the F
 name: Implementation Bench
 description: Compares worker model and harness configurations on backend and storefront tasks.
 stage: implement
-correctnessScorer:
-  model: claude-sonnet-4-6
-  runner: linux-standard
 configurations:
-  - name: opus-high-reasoning
+  - name: opus-claude-code
     workers:
       - worker: implementer
         harness:
@@ -51,18 +46,17 @@ successCriteria: >-
   Deduplicates concurrent webhook deliveries by event ID at the database boundary,
   preserves existing response status codes, and adds an automated concurrency test
   that passes cleanly.
-tags:
-  - payments
-  - bugfix
 startingRepoRefs:
   - github.com:acme-eng/payments-api@4b825dc642cb6eb9a060e54bf8d69288fbee4904
 ```
 
 ---
 
-## Key Concepts
+## Overview
 
-- **Suite target:** Like scorers, a suite targets **exactly one** of `worker` (a single worker), `stage` (a single [`blueprint`](./blueprints.md) stage), or `scopeMode: task` (the full end-to-end Factory flow).
-- **Controlled comparisons (`configurations`):** Each named configuration overrides `model` or `harness` on specific workers while holding every other worker, prompt, skill, and runner constant—isolating the exact impact on pass rate, latency, and cost.
-- **1:1 task manifest:** Every slug listed in `suite.yaml` → `tasks` must match a `tasks/<task-slug>.yaml` file, and every file in `tasks/` must appear in `tasks` once.
-- **Reproducible starting commits (`startingRepoRefs`):** Tasks pin starting repository state to full 40-character hexadecimal commit SHAs (using either `<host>:<owner>/<repo>@<sha>` shorthand or a `{ codeForge, owner, repo, ref }` object) so trials remain deterministic even as `main` moves forward.
+- **Controlled experiments:** A suite targets a single [`worker`](./workers.md), a [`blueprint`](./blueprints.md) stage, or the full task workflow, varying only the worker models or harnesses under test while keeping everything else constant.
+- **Pinned starting state:** Each task pins its starting repositories to exact Git commit SHAs so benchmark runs stay reproducible as your codebase evolves.
+
+## Further reading
+
+For more detail on creating suites from past runs and comparing results as implemented within Warp Factories, see [Benchmarking agent configurations](https://docs.warp.dev/factories/benchmarks/) in the Warp documentation and [Introducing Factory Benchmarks](https://www.warp.dev/blog/warp-factory-benchmarks).

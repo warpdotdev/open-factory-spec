@@ -1,16 +1,14 @@
 # Webhooks (`webhooks/<name>.yaml`)
 
-**Webhooks** declare custom inbound HTTP event sources—such as Sentry, PagerDuty, Stripe, or internal CI pipelines—so [`automations`](./automations.md) can react to authenticated third-party deliveries.
+**Webhooks** register custom third-party event sources (such as Sentry, PagerDuty, Vercel, or internal CI) so [`automations`](./automations.md) can act on authenticated inbound deliveries.
 
-- **Path:** `webhooks/<name>.yaml` (canonical identity is `<name>`)
+- **Path:** `webhooks/<name>.yaml`
 - **Schema:** [`schemas/webhook.schema.json`](../schemas/webhook.schema.json)
-- **Normative rules:** [`SPEC.md` §5.6](../SPEC.md#56-webhooks-webhooksnameyaml)
+- **Specification:** [`SPEC.md` §5.6](../SPEC.md#56-webhooks-webhooksnameyaml)
 
 ---
 
-## Examples
-
-### Cryptographically signed webhook
+## Example
 
 ```yaml
 authMode: signature
@@ -20,21 +18,13 @@ deliveryIdHeader: Sentry-Hook-Resource
 enabled: true
 ```
 
-### Bearer token webhook
-
-```yaml
-authMode: token
-secretName: INTERNAL_CI_WEBHOOK_TOKEN
-deliveryIdHeader: X-CI-Delivery-ID
-```
-
 ---
 
-## Key Concepts
+## Overview
 
-- **Zero embedded secrets:** `secretName` is always required and names a runtime-managed secret holding the signing key or token. Raw secret material never appears in `webhooks/<name>.yaml`.
-- **Authentication modes (`authMode`):**
-  - `token` (default) — Verifies a bearer token header.
-  - `url-token` — Verifies a token supplied in the request URL.
-  - `signature` — Verifies a cryptographic request signature using `signatureScheme` (for example, `standard-webhooks`, `github`, `sentry`, `stripe`, `pagerduty`, or `vercel`). `signatureScheme` is required when `authMode: signature` and disallowed otherwise.
-- **Idempotency (`deliveryIdHeader`):** Optional HTTP header carrying the sender's unique delivery ID so duplicate retries can be deduplicated. Must be a valid HTTP header name and must not reference credential headers such as `Authorization` or `Cookie`.
+- **Authenticated ingress:** Supports bearer token headers, URL tokens, and cryptographic request signatures so untrusted traffic is rejected before reaching any worker.
+- **No embedded secrets:** Webhook files reference a managed secret by name rather than storing tokens or signing keys in the repository.
+
+## Further reading
+
+For supported signature schemes and end-to-end setup guides as implemented within Warp Factories, see [Triggering automations with custom webhooks](https://docs.warp.dev/factories/webhooks/) in the Warp documentation.

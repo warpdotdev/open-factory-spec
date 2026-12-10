@@ -1,6 +1,6 @@
-# Software Factory File Format Specification (v0.1)
+# Open Factory Spec (v0.1)
 
-This specification defines a portable, repository-native file format for declaring a **Software Factory**: its workers, skills, multi-stage blueprint workflows, event-driven automations, execution runners, webhooks, quality scorers, and benchmark suites.
+The **Open Factory Spec** defines a portable, repository-native file format for declaring a **Software Factory**: its workers, skills, multi-stage blueprint workflows, event-driven automations, execution runners, webhooks, quality scorers, and benchmark suites.
 
 Field-level types and single-file constraints are defined by the accompanying JSON Schema 2020-12 documents under [`schemas/`](./schemas/). This document specifies the directory layout, frontmatter conventions, inheritance rules, cross-file invariants, and execution semantics that JSON Schema alone cannot express.
 
@@ -18,15 +18,16 @@ Field-level types and single-file constraints are defined by the accompanying JS
 A Factory tree is rooted at the directory containing `factory.yaml`. All paths below are relative to that root. Symlinks SHOULD NOT be followed when reading a Factory tree.
 
 ```text
-factory.yaml                                 # required, exactly one
-workers/<name>/worker.md                     # at least one; exactly one must have workerRole: foreman
-workers/<name>/skills/**                     # optional; skills scoped to a single worker
-skills/**                                    # optional; skills shared by all workers
-automations/<name>/automation.md             # optional; event- or schedule-driven triggers
-runners/<name>.yaml                          # optional; sandbox / execution environments
-webhooks/<name>.yaml                         # optional; custom inbound webhook sources
-scorers/<slug>/scorer.md                     # optional; run / stage / task quality evaluators
-benchmarks/<suite-slug>/suite.yaml           # optional; benchmark suite manifest
+factory.yaml                                    # required, exactly one
+stages/<name>.md                                # optional; stage prompt files referenced by blueprint
+workers/<name>/worker.md                        # at least one; exactly one must have workerRole: foreman
+workers/<name>/skills/**                        # optional; skills scoped to a single worker
+skills/**                                       # optional; skills shared by all workers
+automations/<name>/automation.md                # optional; event- or schedule-driven triggers
+runners/<name>.yaml                             # optional; sandbox / execution environments
+webhooks/<name>.yaml                            # optional; custom inbound webhook sources
+scorers/<slug>/scorer.md                        # optional; run / stage / task quality evaluators
+benchmarks/<suite-slug>/suite.yaml              # optional; benchmark suite manifest
 benchmarks/<suite-slug>/tasks/<task-slug>.yaml  # optional; benchmark task definitions
 ```
 
@@ -113,7 +114,7 @@ Skills follow the standard `SKILL.md` directory convention. A worker sees skills
 A `blueprint` defines an explicit, multi-stage orchestration graph driven by workers:
 - **Root scope:** `blueprint.worker` MUST name the `foreman` worker.
 - **Stages:** Each stage under `stages` is either:
-  - a **leaf stage** with a `prompt` (inline text or `{ file: "<relative-path>" }` pointing to an existing file inside the Factory root), or
+  - a **leaf stage** with a `prompt` (inline text or `{ file: "<relative-path>" }` pointing to an existing file inside the Factory root, conventionally `stages/<name>.md`), or
   - a **nested scope** with its own `start` and `stages`.
 - **Stage names:** Globally unique across the entire blueprint (including nested scopes), non-empty, without `/`, and not equal to the reserved names `start`, `end`, or `foreman`.
 - **Execution model:**

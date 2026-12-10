@@ -17,7 +17,7 @@
     "schemaVersion": {
       "type": "string",
       "const": "0.1",
-      "description": "Factory specification version."
+      "description": "Open Factory Spec version."
     },
     "name": {
       "$ref": "common.schema.json#/$defs/nonEmptyString",

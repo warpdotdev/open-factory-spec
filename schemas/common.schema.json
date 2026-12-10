@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Shared Factory Specification Definitions (0.1)",
-  "description": "Reusable definitions shared across Factory specification 0.1 documents.",
+  "title": "Shared Open Factory Spec Definitions (0.1)",
+  "description": "Reusable definitions shared across Open Factory Spec 0.1 documents.",
   "$defs": {
     "nonEmptyString": {
       "type": "string",

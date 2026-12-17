@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scoped skill reference (0.2.0)",
+  "description": "YAML file directly under a Factory or worker skills directory. The Warp-hosted form is a Warp extension.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/gitReference"
+    },
+    {
+      "$ref": "#/$defs/warpReference"
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "gitReference": {
+      "type": "object",
+      "required": [
+        "source",
+        "include"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:github\\.com|gitlab\\.com|dev\\.azure\\.com)\\s*:\\s*)?(?:(?=[^/:@]*[^/:@\\s])[^/:@]+/)+(?=[^/:@]*[^/:@\\s])[^/:@]+(?:@\\s*[^\\s:@]+\\s*)?$",
+              "description": "Repository shorthand: [<host>:]<owner>/<repo>[@<ref>]. Owners may contain multiple path segments."
+            },
+            {
+              "$ref": "#/$defs/gitSourceMapping"
+            }
+          ]
+        },
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "description": "Names, repository-relative paths, or globs to load."
+        },
+        "exclude": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "description": "Names, repository-relative paths, or globs to remove from the selection."
+        }
+      }
+    },
+    "gitSourceMapping": {
+      "type": "object",
+      "required": [
+        "owner",
+        "repo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "repo": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "codeForge": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\s*(?:GITHUB|GITLAB|AZURE_DEVOPS)\\s*$",
+          "examples": [
+            "GITHUB",
+            "GITLAB",
+            "AZURE_DEVOPS"
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Git branch, tag, or full commit SHA. Omit or set to null for the default branch."
+        }
+      }
+    },
+    "warpReference": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "object",
+          "required": [
+            "warp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "warp": {
+              "type": "string",
+              "pattern": "^warp/[a-z0-9][a-z0-9_-]*@(?:latest|(?:[ \\t]*(?:(?:[<>=!]=?|~>?|\\^)[ \\t]*)?(?:0|[1-9][0-9]*|[xX*])(?:\\.(?:0|[1-9][0-9]*|[xX*])){0,2}(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:[ \\t]*(?:,|\\|\\|)[ \\t]*(?=\\S)|[ \\t]+-[ \\t]+(?=\\S)|[ \\t]+(?=\\S|$)|(?=$)))+)(?![\\s\\S])",
+              "description": "Select one catalog skill: warp/<name>@<selector>. The runtime validates the complete SemVer constraint and resolves the release.",
+              "examples": [
+                "warp/code-review@2.1.0",
+                "warp/code-review@^2",
+                "warp/code-review@latest"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

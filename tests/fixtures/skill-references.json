@@ -1,0 +1,121 @@
+[
+  {
+    "description": "Git shorthand without a forge or ref",
+    "valid": true,
+    "data": { "source": "acme/shared-skills", "include": ["code-review"] }
+  },
+  {
+    "description": "Git shorthand with a subgroup, tag, and path filters",
+    "valid": true,
+    "data": {
+      "source": "gitlab.com:acme/platform/shared-skills@v1.4.0",
+      "include": ["skills/release-notes/SKILL.md", "frontend/*"],
+      "exclude": ["frontend/legacy-*"]
+    }
+  },
+  {
+    "description": "Git mapping with a project name containing spaces and an at-sign in the ref",
+    "valid": true,
+    "data": {
+      "source": { "codeForge": "AZURE_DEVOPS", "owner": "acme/My Project", "repo": "shared-skills", "ref": "feature@2026" },
+      "include": ["deploy"]
+    }
+  },
+  {
+    "description": "Git mapping with null optional fields",
+    "valid": true,
+    "data": {
+      "source": { "owner": "acme", "repo": "shared-skills", "codeForge": null, "ref": null },
+      "include": ["deploy"],
+      "exclude": null
+    }
+  },
+  {
+    "description": "A Git repo owned by warp is still a Git shorthand reference",
+    "valid": true,
+    "data": { "source": "warp/code-review@2.1.0", "include": ["code-review"] }
+  },
+  {
+    "description": "Exact hosted release",
+    "valid": true,
+    "data": { "source": { "warp": "warp/code-review@2.1.0" } }
+  },
+  {
+    "description": "Exact hosted prerelease",
+    "valid": true,
+    "data": { "source": { "warp": "warp/code-review@2.1.0-rc.1" } }
+  },
+  {
+    "description": "Hosted caret range",
+    "valid": true,
+    "data": { "source": { "warp": "warp/code-review@^2" } }
+  },
+  {
+    "description": "Hosted constraint with comparator sets and alternatives",
+    "valid": true,
+    "data": { "source": { "warp": "warp/code-review@>=2.1.0, <3.0.0 || 4.0.0 - 4.2.0" } }
+  },
+  {
+    "description": "Explicit latest hosted release",
+    "valid": true,
+    "data": { "source": { "warp": "warp/code-review@latest" } }
+  },
+  {
+    "description": "Git reference without include remains invalid",
+    "valid": false,
+    "data": { "source": "acme/shared-skills" }
+  },
+  {
+    "description": "Git reference with an empty include list",
+    "valid": false,
+    "data": { "source": "acme/shared-skills", "include": [] }
+  },
+  {
+    "description": "Git mapping without a repo",
+    "valid": false,
+    "data": { "source": { "owner": "acme" }, "include": ["code-review"] }
+  },
+  {
+    "description": "A hosted source must select one skill, not an array",
+    "valid": false,
+    "data": { "source": { "warp": ["warp/code-review@^2"] } }
+  },
+  {
+    "description": "Hosted source missing the selector",
+    "valid": false,
+    "data": { "source": { "warp": "warp/code-review" } }
+  },
+  {
+    "description": "Hosted source with an empty selector",
+    "valid": false,
+    "data": { "source": { "warp": "warp/code-review@" } }
+  },
+  {
+    "description": "Git branch name is not a hosted selector",
+    "valid": false,
+    "data": { "source": { "warp": "warp/code-review@main" } }
+  },
+  {
+    "description": "A hosted skill name has only one path segment",
+    "valid": false,
+    "data": { "source": { "warp": "warp/core/code-review@latest" } }
+  },
+  {
+    "description": "Hosted source with an include list",
+    "valid": false,
+    "data": { "source": { "warp": "warp/code-review@^2" }, "include": ["code-review"] }
+  },
+  {
+    "description": "Hosted source with even an empty exclude list",
+    "valid": false,
+    "data": { "source": { "warp": "warp/code-review@^2" }, "exclude": [] }
+  },
+  {
+    "description": "Hosted source cannot also satisfy the complete Git reference form",
+    "valid": false,
+    "data": {
+      "source": { "warp": "warp/code-review@^2", "owner": "acme", "repo": "shared-skills" },
+      "include": ["code-review"]
+    }
+  }
+]

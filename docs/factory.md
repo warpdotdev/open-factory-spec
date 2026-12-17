@@ -63,6 +63,7 @@ scorerDefaults:
 - **Shared defaults:** `workerDefaults` cascade down to [`workers`](./workers.md) and [`automations`](./automations.md), while `scorerDefaults` cascade independently to [`scorers`](./scorers.md).
 - **Credentials & governance:** References managed secrets by name only (values are never stored in files), attaches MCP servers and federated cloud roles, and sets outbound network policies.
 - **Hooks:** Declares ordered hook sources for workers. The example requires a runtime that supports the `cursor` hook format. See [hook inheritance and enforcement](../SPEC.md#hook-sources-and-enforcement).
+- **Skills:** Add local skill directories or [skill reference files](./skills.md#skill-reference-files) under `skills/` for the whole Factory or under a worker's `skills/` directory for that worker. Both customer Git references and the Warp extension `source.warp` live in these files, not in `factory.yaml`.
 
 ## Further reading
 

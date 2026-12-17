@@ -9,7 +9,7 @@ Field-level types and single-file constraints are defined by the accompanying JS
 ## 1. Versioning & Extensibility
 
 - Public revisions use [Semantic Versioning](https://semver.org/) starting with `0.2.0`. Every Factory tree that uses this revision MUST declare `schemaVersion: "0.2.0"` in `factory.yaml`. Tools MUST select the schema for the declared version. The historical [v0.1 specification and schemas](https://github.com/warpdotdev/open-factory-spec/tree/a2e08ab586c0c962b19a74cec89781c8bd6f88fa) use `"0.1"` and do not accept `hooks`.
-- **Strict core, open extensions:** Core schema objects reject unknown keys (`additionalProperties: false`) except extension fields prefixed with `x-` (`patternProperties: { "^x-": {} }`). Runtimes and tools SHOULD place platform-specific configuration under a namespaced extension key (for example, `x-warp: { ... }`) rather than adding unprefixed top-level keys.
+- **Strict core, open extensions:** Core schema objects reject unknown keys (`additionalProperties: false`) except where their schemas allow extension fields prefixed with `x-` (`patternProperties: { "^x-": {} }`). Runtimes and tools SHOULD place platform-specific configuration under a namespaced extension key (for example, `x-warp: { ... }`) rather than adding unprefixed top-level keys. [`source.warp`](#warp-hosted-skill-references) is a Warp extension nested inside a skill reference, not a core source type.
 
 ---
 
@@ -41,7 +41,7 @@ benchmarks/<suite-slug>/tasks/<task-slug>.yaml  # optional; benchmark task defin
 ## 3. File Formats
 
 ### YAML files
-`factory.yaml`, `runners/<name>.yaml`, `webhooks/<name>.yaml`, `benchmarks/<suite-slug>/suite.yaml`, and `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` are UTF-8 YAML documents representing a single mapping object. Duplicate mapping keys MUST be rejected.
+`factory.yaml`, [skill reference files](#skill-reference-files), `runners/<name>.yaml`, `webhooks/<name>.yaml`, `benchmarks/<suite-slug>/suite.yaml`, and `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` are UTF-8 YAML documents representing a single mapping object. Duplicate mapping keys MUST be rejected.
 
 ### Markdown files with YAML frontmatter
 `worker.md`, `automation.md`, and `scorer.md` consist of a YAML frontmatter block fenced by `---` lines, followed by a raw Markdown body:
@@ -87,7 +87,28 @@ Execution settings cascade along two independent chains:
 
 ### Skills Precedence
 
-Skills follow the standard `SKILL.md` directory convention. A worker sees skills from `workers/<name>/skills/**` and `skills/**`, with worker-specific skills taking precedence over Factory-wide skills on name collision.
+Local skills follow the standard `<skill-name>/SKILL.md` directory convention. When skills have the same name, the first match wins in this order:
+
+1. Worker-local skill directories.
+2. Worker-scoped reference files.
+3. Factory-local skill directories.
+4. Factory-wide reference files.
+
+At the same scope, process reference files in lexicographic filename order. Customer Git and Warp-hosted references use the same ordering; neither source type takes priority over the other.
+
+#### Skill reference files
+
+Place a `.yaml` or `.yml` file directly in `skills/` to share referenced skills across the Factory, or in `workers/<name>/skills/` or the legacy `agents/<name>/skills/` to scope them to one worker. YAML files nested inside a skill directory are not references. No `factory.yaml` field is needed.
+
+A customer Git reference declares `source` as `[<host>:]<owner>/<repo>[@<ref>]` or as a mapping with `owner`, `repo`, and optional `codeForge` and `ref`. It requires a non-empty `include` list and accepts an optional `exclude` list of names, repository-relative paths, or globs. See the [skills guide](./docs/skills.md#customer-git-references) for examples and the accepted Git source syntax.
+
+The [skill reference schema](./schemas/skill-reference.schema.json) checks one file at a time. It does not resolve Git refs or hosted releases, match globs against repository contents, or check precedence and selector conflicts across files.
+
+#### Warp-hosted skill references
+
+`source.warp` is an extension for runtimes that support Warp-hosted skills; it is not part of the portable spec. The value MUST have the form `warp/<name>@<selector>`, where `<name>` is a single catalog name matching `[a-z0-9][a-z0-9_-]*`. The selector MUST be an exact SemVer (for example, `2.1.0`), a SemVer range (for example, `^2`), or explicit `latest`. A bare name does not imply `latest`. The runtime validates the selector and resolves it against the catalog.
+
+Each file selects exactly one hosted skill. It MUST NOT set `include` or `exclude`, or combine `warp` with `owner`, `repo`, `codeForge`, or Git `ref`. A Factory projection MUST NOT use different selectors for the same hosted skill name, even across different worker scopes. This constraint is separate from skill precedence. The first version of this extension does not import skills transitively.
 
 ### 4.1 Shared Factory Components
 

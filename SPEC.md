@@ -19,7 +19,7 @@ A Factory tree is rooted at the directory containing `factory.yaml`. All paths b
 
 ```text
 factory.yaml                                    # required, exactly one
-imports/<alias>.yaml                            # optional (.yaml or .yml); customer-hosted shared component imports
+imports/<alias>.yaml                            # optional (.yaml or .yml); import files for shared-source repositories
 stages/<name>.md                                # optional; stage prompt files referenced by blueprint
 workers/<name>/worker.md                        # local worker definitions; see §5.2 for effective worker requirements
 workers/<name>/skills/**                        # optional; skills scoped to a single worker
@@ -32,7 +32,7 @@ benchmarks/<suite-slug>/suite.yaml              # optional; benchmark suite mani
 benchmarks/<suite-slug>/tasks/<task-slug>.yaml  # optional; benchmark task definitions
 ```
 
-Local overrides for directly imported customer-hosted shared components use canonical `@<alias>/<name>` paths (see [Customer-hosted shared Factory components](#customer-hosted-shared-factory-components)):
+Direct-import overrides for imported shared components use canonical `@<alias>/<name>` paths (see [Hosting your own shared Factory components](#hosting-your-own-shared-factory-components)):
 
 - `workers/@<alias>/<name>/worker.md`
 - `runners/@<alias>/<name>.yaml`
@@ -115,41 +115,41 @@ Warp-hosted shared Factory components are available in Warp Factories where supp
 
 The names and roster match `[a-z0-9][a-z0-9_-]*`. The selector is a Semantic Versioning constraint, such as an exact release (`1.0.0`) or a range (`^1`), or `latest` for the highest stable release. Warp normally selects the highest available, non-withdrawn release admitted by the selector. A new Factory configuration MUST fail if it cannot be resolved or the resolved Factory is invalid. The runtime can retain an already applied valid version that still satisfies the selector if a newer release cannot be applied.
 
-#### Customer-hosted shared Factory components
+#### Hosting your own shared Factory components
 
-Teams can host their own shared Factory components in a Git repository and consume them across Factories via `imports/<alias>.yaml` (or `.yml`).
+Teams can host their own shared Factory components in a **shared-source repository** (or a **shared-source directory** within a Git repository) and consume them across Factories via **import files** (`imports/<alias>.yaml` or `.yml`).
 
-##### Shared-source manifest (`warp-factory-component-exports.yaml`)
+##### Export manifest (`warp-factory-component-exports.yaml`)
 
-A shared component source MAY declare `warp-factory-component-exports.yaml` at its root (`schemas/component-exports.schema.json`):
+A shared-source directory MAY declare an **export manifest** at `warp-factory-component-exports.yaml` (`schemas/component-exports.schema.json`):
 
 - `schemaVersion` (required): Open Factory Spec version (`"0.2.0"`).
-- `displayName` (optional): human-readable name for the source.
+- `displayName` (optional): human-readable name for the shared-source directory.
 - `bundles` (optional): mapping of space-free bundle names to component lists grouped by kind: `blueprints`, `workers`, `settings`, `runners`, `automations`, `scorers`, `routers`, and `skills`.
 
-Shared settings blocks live at `settings/<name>.yaml` (`schemas/settings.schema.json`) inside a shared component source. Each authored top-level key replaces the entire inherited value. A settings block cannot declare Factory-identity fields (`schemaVersion`, `name`, `repositories`, `codeForges`, `blueprint`) and cannot declare both `workerDefaults` and `agentDefaults`.
+Shared settings blocks live at `settings/<name>.yaml` (`schemas/settings.schema.json`) inside a shared-source directory. Each authored top-level key replaces the entire inherited value. A settings block cannot declare Factory-identity fields (`schemaVersion`, `name`, `repositories`, `codeForges`, `blueprint`) and cannot declare both `workerDefaults` and `agentDefaults`.
 
-##### Factory imports (`imports/<alias>.yaml` / `.yml`)
+##### Import files (`imports/<alias>.yaml` / `.yml`)
 
-Each file under `imports/` declares one shared component source (`schemas/import.schema.json`). Its filename stem is the import `<alias>`, which MUST be space-free and MUST NOT be `warp` or `team`.
+Each **import file** under `imports/` selects shared components from one shared-source repository (`schemas/import.schema.json`). Its filename stem is the import `<alias>`, which MUST be space-free and MUST NOT be `warp` or `team`.
 
-- `source` (required): the repository hosting the shared component source, in either form:
+- `source` (required): the shared-source repository hosting the components, in either form:
   - Shorthand string `[<host>:]<owner>/<repo>[@<ref>]` (for example `github.com:acme/shared-components@v1.4.0` or `acme/shared-components`). `<ref>` follows the last `@`, and `<owner>` and `<repo>` split at the last `/`, so `<owner>` may contain `/` (for example GitLab subgroups or an Azure DevOps `org/project`).
   - Mapping `{ owner, repo, codeForge?, ref? }`. `codeForge` (or `<host>:`) is required when the Factory declares more than one code forge.
-- **Ref pinning:** `ref` (or `@<ref>`) pins the import to a 40-character lowercase hexadecimal commit SHA, a tag, or a branch (a branch wins over a tag with the same name; 64-character SHAs are not supported). Omitting `ref` or setting it to `null` tracks the source repository's default branch.
-- `path` (optional): subdirectory relative to the source repository root (no leading `/`, `\`, `:`, or `..` segments).
-- `bundles` (optional): non-empty list of unique bundle names exported by `warp-factory-component-exports.yaml`.
+- **Ref pinning:** `ref` (or `@<ref>`) pins the import to a 40-character lowercase hexadecimal commit SHA, a tag, or a branch (a branch wins over a tag with the same name; 64-character SHAs are not supported). Omitting `ref` or setting it to `null` tracks the shared-source repository's default branch.
+- `path` (optional): shared-source directory relative to the repository root (no leading `/`, `\`, `:`, or `..` segments).
+- `bundles` (optional): non-empty list of unique bundle names declared in the export manifest (`warp-factory-component-exports.yaml`).
 - Per-kind selectors (optional): `blueprints`, `workers`, `settings`, `runners`, `automations`, `scorers`, `routers`, and `skills`, each declaring `{ include: [...], exclude?: [...] }` with at least one `include` entry.
 
-##### References, naming, and local override paths
+##### References, naming, and direct-import overrides
 
 - **Authored YAML references:**
   - In a Factory, both `extends:` and direct references (such as `runner: <alias>/<name>`, `worker: <alias>/<name>`, and `model: router:<alias>/<name>`) use `<alias>/<name>` without a leading `@`.
-  - Inside a shared component source, references to another component in the same source use plain `<name>`, and references to another source use the mapping form `{ source, path?, name }`.
+  - Inside a shared-source directory, references to another component in the same source use plain `<name>`, and **cross-source references** to another shared-source repository use the mapping form `{ source, path?, name }`.
 - **Spaces in names:**
   - Interior spaces are allowed in shared component `<name>` values (for example `extends: factory-dev/Change Requested` and same-source inheritance). Leading or trailing whitespace, control characters, `@`, and path or glob delimiters (`/`, `\`, `:`, `*`, `?`, `[`, `]`) are rejected.
   - Import `<alias>` labels, bundle names, and `settings/<name>.yaml` names MUST remain space-free.
-- **Local override paths:** To override a directly imported shared component in place without renaming it, place a local Factory object at its canonical `@<alias>/<name>` path:
+- **Direct-import overrides:** To override an imported shared component in place without renaming it, place a local Factory object at its canonical `@<alias>/<name>` path:
   - `workers/@<alias>/<name>/worker.md`
   - `runners/@<alias>/<name>.yaml`
   - `scorers/@<alias>/<name>/scorer.md`
@@ -158,7 +158,7 @@ Each file under `imports/` declares one shared component source (`schemas/import
 
 ##### Materialization and extension semantics
 
-- Selected shared components of kinds `automations`, `scorers`, `workers`, `runners`, and `routers` materialize automatically as `@<alias>/<name>` when no local Factory object extends them.
+- Selected imported shared components of kinds `automations`, `scorers`, `workers`, `runners`, and `routers` materialize automatically as `@<alias>/<name>` when no local Factory object extends them.
 - If one or more local Factory objects extend a selected shared component (directly or transitively through an inheritance chain), the standalone `@<alias>/<name>` is **not** auto-materialized unless another Factory object references `<alias>/<name>` directly.
 - Selected `blueprints` and `settings` are never auto-materialized; they take effect only when referenced via `extends`. Selected `skills` are exposed to workers alongside local skills.
 
@@ -243,14 +243,14 @@ An extension can customize the imported graph without redefining its transitions
 Customizations address only the graph of that `extends`. If `staffing` changes a stage's assignment, its new assignment is the one considered for `workers` replacement. Gate overrides do not rewrite conditions or prompts that refer to a gate's answer.
 
 ### 5.4 Automations (`automations/<name>/automation.md`)
-- MUST declare at least one entry in `triggers`, unless inheriting triggers via `extends` from a customer-hosted shared automation.
+- MUST declare at least one entry in `triggers`, unless inheriting triggers via `extends` from an imported shared automation.
 - Targets either a `worker` (local worker name or `<alias>/<name>` shared worker reference; defaults to the `foreman` when omitted) or a blueprint `stage` (mutually exclusive):
   - Targeting `stage` requires a `blueprint` in `factory.yaml`, MUST reference an existing stage name, and MUST NOT declare per-run overrides (`model`, `harness`, `runner`, `secrets`, `mcpServers`, `requiredRepos`).
 - Trigger `filter` predicates combine with logical AND; absent keys act as wildcards. Specific provider/event names and filter keys are runtime-defined.
 - Scheduled triggers (`provider: schedule`, `event: cron_fired`) MUST declare `schedule.cron` (interpreted in UTC). At most one inline schedule per automation may omit `schedule.name`. Non-schedule triggers MUST NOT declare `schedule`.
 
 ### 5.5 Runners (`runners/<name>.yaml`)
-- Defines sandbox OS, architecture, container image / OS version, compute shape (`instanceShape`), setup commands, and optional capabilities (`computerUse`). May declare `extends` to inherit from a customer-hosted shared runner and override selected fields.
+- Defines sandbox OS, architecture, container image / OS version, compute shape (`instanceShape`), setup commands, and optional capabilities (`computerUse`). May declare `extends` to inherit from an imported shared runner and override selected fields.
 - `platform.os` defaults to `linux` (when not inherited via `extends`).
 - Linux runners MUST declare `platform.linux.dockerImage` and MUST NOT declare `platform.mac`.
 - macOS runners MUST NOT declare `platform.linux`; Windows runners MUST NOT declare `platform.linux` or `platform.mac`.
@@ -262,7 +262,7 @@ Customizations address only the graph of that `extends`. If `staffing` changes a
 - `deliveryIdHeader`, if present, MUST be a valid HTTP header name and MUST NOT name a credential-bearing header (such as `Authorization` or `Cookie`).
 
 ### 5.7 Scorers (`scorers/<slug>/scorer.md`)
-- Evaluates completed work using the Markdown body as its rubric (body MUST be non-empty unless inherited via `extends` from a customer-hosted shared scorer).
+- Evaluates completed work using the Markdown body as its rubric (body MUST be non-empty unless inherited via `extends` from an imported shared scorer).
 - MUST target exactly one of: `workers` (local worker names or shared worker references), `stages` (existing blueprint stages; requires a blueprint), or `scopeMode: task` (evaluates the entire logical task tree), unless inherited via `extends`. Even when extending, at most one target field may be declared.
 - `name` MUST be unique across all scorers in the Factory.
 - `labels` MUST contain at least 2 entries with unique `value` strings, including at least one label with `score >= passingScore` and at least one label with `score < passingScore`.

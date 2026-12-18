@@ -38,7 +38,7 @@ typechecks, and linters locally and include verification output in the PR body.
 
 ## Extend a shared worker
 
-With [shared Factory components](../SPEC.md#41-shared-factory-components), create a local worker that inherits a shared worker's prompt and settings — either from a Warp-hosted component (`warp/<roster>/<name>@<selector>`) or from an imported customer-hosted source (`<alias>/<name>`). For example, in `workers/task-worker/worker.md`:
+With [shared Factory components](../SPEC.md#41-shared-factory-components), create a local worker that inherits a shared worker's prompt and settings — either from a Warp-hosted component (`warp/<roster>/<name>@<selector>`) or from an imported shared-source repository (`<alias>/<name>`). For example, in `workers/task-worker/worker.md`:
 
 ```markdown
 ---
@@ -51,7 +51,7 @@ params:
 
 The local worker remains named `task-worker`. To use it in a shared Blueprint, [explicitly select it in that import](./blueprints.md#use-shared-factory-components). Declaring the worker does not by itself change which worker the Blueprint uses.
 
-For a directly imported customer-hosted worker, placing a local override at `workers/@<alias>/<name>/worker.md` overrides the materialized worker in place; extending it under a local name suppresses auto-materialization of the standalone `@<alias>/<name>` worker unless referenced directly elsewhere.
+For an imported shared worker, placing a direct-import override at `workers/@<alias>/<name>/worker.md` overrides the materialized worker in place; extending it under a local name suppresses auto-materialization of the standalone `@<alias>/<name>` worker unless referenced directly elsewhere.
 
 ## Further reading
 

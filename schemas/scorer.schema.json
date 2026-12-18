@@ -13,7 +13,7 @@
   "properties": {
     "extends": {
       "$ref": "common.schema.json#/$defs/sharedComponentExtends",
-      "description": "Customer-hosted shared scorer to inherit from (<alias>/<name> or { source, path?, name })."
+      "description": "Imported shared scorer to inherit from (<alias>/<name> or cross-source { source, path?, name })."
     },
     "name": {
       "$ref": "common.schema.json#/$defs/nonEmptyString",

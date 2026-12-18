@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "warp-factory-component-exports.yaml (0.2.0)",
-  "description": "Shared-source export manifest declaring optional named bundles of shared Factory components.",
+  "description": "Export manifest for a shared-source directory declaring optional named bundles of shared Factory components.",
   "type": "object",
   "required": [
     "schemaVersion"
@@ -18,7 +18,7 @@
     },
     "displayName": {
       "$ref": "common.schema.json#/$defs/optionalText",
-      "description": "Optional human-readable name for this shared component source."
+      "description": "Optional human-readable name for this shared-source directory."
     },
     "bundles": {
       "type": "object",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "imports/<alias>.yaml (0.2.0)",
-  "description": "Selects customer-hosted shared Factory components from a repository source without resolving them.",
+  "description": "Import file selecting shared Factory components from a shared-source repository without resolving them.",
   "type": "object",
   "required": [
     "source"
@@ -24,7 +24,7 @@
       "items": {
         "$ref": "common.schema.json#/$defs/sharedPlainName"
       },
-      "description": "Named export bundles from warp-factory-component-exports.yaml to select."
+      "description": "Named bundles from the export manifest (warp-factory-component-exports.yaml) to select."
     },
     "blueprints": {
       "$ref": "#/$defs/componentSelector"
@@ -53,7 +53,7 @@
   },
   "$defs": {
     "source": {
-      "description": "Repository hosting the shared component source: shorthand [<host>:]<owner>/<repo>[@<ref>] or a mapping with owner, repo, and optional codeForge and ref. The ref follows the last @, and owner and repo split at the last /, so owner may contain / (for example GitLab subgroups or an Azure DevOps org/project).",
+      "description": "Shared-source repository hosting the components: shorthand [<host>:]<owner>/<repo>[@<ref>] or a mapping with owner, repo, and optional codeForge and ref. The ref follows the last @, and owner and repo split at the last /, so owner may contain / (for example GitLab subgroups or an Azure DevOps org/project).",
       "oneOf": [
         {
           "$ref": "#/$defs/sourceShorthand"
@@ -125,7 +125,7 @@
       "not": {
         "pattern": "^/|\\\\|:|(^|/)\\.\\.(/|$)"
       },
-      "description": "Optional directory path relative to the source repository root, without leading /, \\, :, or .. segments."
+      "description": "Optional shared-source directory path relative to the repository root, without leading /, \\, :, or .. segments."
     },
     "componentSelectorEntry": {
       "type": "string",

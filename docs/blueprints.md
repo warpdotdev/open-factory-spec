@@ -69,7 +69,7 @@ blueprint:
 
 ## Use shared Factory components
 
-You can extend a Blueprint from either a Warp-hosted or a customer-hosted [shared Factory component](../SPEC.md#41-shared-factory-components), either as your entire workflow (`blueprint: { extends: warp/core@^1 }` or `blueprint: { extends: platform/eng-workflow }`) or as an imported stage in your own Blueprint.
+You can extend a Blueprint from either a Warp-hosted component or your own [shared Factory components](../SPEC.md#41-shared-factory-components) hosted in a shared-source repository, either as your entire workflow (`blueprint: { extends: warp/core@^1 }` or `blueprint: { extends: platform/eng-workflow }`) or as an imported stage in your own Blueprint.
 
 This example imports Warp's core blueprint into an `engineering` stage, tracking compatible updates to major version 1 (`^1`). As compatible releases ship, updates to that component, including its stages and default worker settings, are picked up without copying its definition:
 

@@ -31,7 +31,7 @@
       "not": {
         "pattern": "^(warp|team)/|(^|/)\\.\\.?(/|$)"
       },
-      "description": "Customer-hosted shared component reference: <alias>/<name> without a leading @. Interior spaces are allowed in <name>; <alias> must be space-free and cannot be warp or team."
+      "description": "Imported shared component reference: <alias>/<name> without a leading @. Interior spaces are allowed in <name>; <alias> must be space-free and cannot be warp or team."
     },
     "sharedSettingsImportRef": {
       "type": "string",
@@ -39,7 +39,7 @@
       "not": {
         "pattern": "^(warp|team)/|(^|/)\\.\\.?(/|$)"
       },
-      "description": "Customer-hosted shared settings reference: <alias>/<name> without a leading @. Both <alias> and <name> must be space-free; <alias> cannot be warp or team."
+      "description": "Imported shared settings reference: <alias>/<name> without a leading @. Both <alias> and <name> must be space-free; <alias> cannot be warp or team."
     },
     "sharedSourceRef": {
       "type": "object",
@@ -62,7 +62,7 @@
           "$ref": "#/$defs/sharedComponentName"
         }
       },
-      "description": "Mapping-form reference to a customer-hosted shared component in another source: { source, path?, name }."
+      "description": "Cross-source reference to a shared component in another shared-source repository: { source, path?, name }."
     },
     "sharedSettingsSourceRef": {
       "type": "object",
@@ -85,7 +85,7 @@
           "$ref": "#/$defs/sharedPlainName"
         }
       },
-      "description": "Mapping-form reference to a customer-hosted shared settings block in another source: { source, path?, name }."
+      "description": "Cross-source reference to a shared settings block in another shared-source repository: { source, path?, name }."
     },
     "sharedComponentExtends": {
       "anyOf": [
@@ -96,7 +96,7 @@
           "$ref": "#/$defs/sharedSourceRef"
         }
       ],
-      "description": "Customer-hosted shared component reference in <alias>/<name> or { source, path?, name } form."
+      "description": "Imported shared component reference (<alias>/<name>) or cross-source reference ({ source, path?, name })."
     },
     "sharedBlueprintRef": {
       "anyOf": [

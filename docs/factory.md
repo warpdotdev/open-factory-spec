@@ -60,7 +60,7 @@ scorerDefaults:
 ## Overview
 
 - **Repositories & integrations:** Scopes which codebases workers can inspect and change, and connects the factory to collaboration and tracking tools such as Slack, Linear, or Jira.
-- **Shared defaults:** `workerDefaults` cascade down to [`workers`](./workers.md) and [`automations`](./automations.md), while `scorerDefaults` cascade independently to [`scorers`](./scorers.md). A Factory may also inherit shared settings with `extends: <alias>/<name>` (or a list of blocks) from an imported [customer-hosted shared component source](../SPEC.md#customer-hosted-shared-factory-components), alongside or in place of local `workerDefaults`.
+- **Shared defaults:** `workerDefaults` cascade down to [`workers`](./workers.md) and [`automations`](./automations.md), while `scorerDefaults` cascade independently to [`scorers`](./scorers.md). A Factory may also inherit shared settings with `extends: <alias>/<name>` (or a list of blocks) from an imported [shared-source repository](../SPEC.md#hosting-your-own-shared-factory-components), alongside or in place of local `workerDefaults`.
 - **Credentials & governance:** References managed secrets by name only (values are never stored in files), attaches MCP servers and federated cloud roles, and sets outbound network policies.
 - **Hooks:** Declares ordered hook sources for workers. The example requires a runtime that supports the `cursor` hook format. See [hook inheritance and enforcement](../SPEC.md#hook-sources-and-enforcement).
 

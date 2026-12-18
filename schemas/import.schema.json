@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "imports/<label>.yaml (0.2.0)",
+  "description": "Declares a customer-hosted shared-component source and selects components or bundles to import into a Factory. The import's label comes from its file name and must not be 'warp' or 'team'.",
+  "type": "object",
+  "required": [
+    "source"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "source": {
+      "$ref": "common.schema.json#/$defs/sharedSource"
+    },
+    "path": {
+      "$ref": "common.schema.json#/$defs/sharedSourcePath"
+    },
+    "bundles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/sharedName"
+      },
+      "description": "Named export bundles declared in the source's warp-factory-component-exports.yaml."
+    },
+    "blueprints": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared blueprints from blueprints/<name>/blueprint.yaml."
+    },
+    "workers": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared workers from workers/<name>/worker.md."
+    },
+    "settings": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared Factory settings blocks from settings/<name>.yaml."
+    },
+    "runners": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared runners from runners/<name>.yaml."
+    },
+    "automations": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared automations from automations/<name>/automation.md."
+    },
+    "scorers": {
+      "$ref": "#/$defs/componentSelection",
+      "description": "Selects shared scorers from scorers/<slug>/scorer.md."
+    },
+    "skills": {
+      "$ref": "#/$defs/skillSelection",
+      "description": "Selects shared skills by skill name, relative path, or glob."
+    }
+  },
+  "$defs": {
+    "componentSelector": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[/\\\\:]|^\\.\\.?$"
+      },
+      "description": "Component name or name glob without path separators or ':'."
+    },
+    "componentSelection": {
+      "type": "object",
+      "required": [
+        "include"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/componentSelector"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/componentSelector"
+          }
+        }
+      }
+    },
+    "skillSelection": {
+      "type": "object",
+      "required": [
+        "include"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/nonEmptyString"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/nonEmptyString"
+          }
+        }
+      }
+    }
+  }
+}

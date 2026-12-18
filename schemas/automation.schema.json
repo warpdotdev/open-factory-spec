@@ -3,14 +3,15 @@
   "title": "automations/<name>/automation.md frontmatter (0.2.0)",
   "description": "YAML frontmatter of an automation file. The automation's identity comes from its directory name. The Markdown body after the closing frontmatter fence is the run prompt.",
   "type": "object",
-  "required": [
-    "triggers"
-  ],
   "additionalProperties": false,
   "patternProperties": {
     "^x-": {}
   },
   "properties": {
+    "extends": {
+      "$ref": "common.schema.json#/$defs/sharedComponentExtends",
+      "description": "Shared automation to use as the base of this automation."
+    },
     "displayName": {
       "$ref": "common.schema.json#/$defs/nullableNonEmptyString",
       "description": "Optional display label. Canonical identity still comes from the directory name."
@@ -57,6 +58,20 @@
     }
   },
   "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "extends"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "triggers"
+        ]
+      }
+    },
     {
       "$ref": "common.schema.json#/$defs/modelXorHarnessOptional"
     },

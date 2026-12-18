@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "warp-factory-component-exports.yaml (0.2.0)",
+  "description": "Root manifest of a customer-hosted shared-component source directory. Declares the schema version and optional named export bundles.",
+  "type": "object",
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.2.0",
+      "description": "Open Factory Spec version."
+    },
+    "displayName": {
+      "$ref": "common.schema.json#/$defs/optionalText",
+      "description": "Optional human-readable name for the shared-component source."
+    },
+    "bundles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/sharedName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/exportBundle"
+      },
+      "description": "Optional named groups of component selectors that consuming Factories can import by bundle name."
+    }
+  },
+  "$defs": {
+    "componentSelectorList": {
+      "type": "array",
+      "items": {
+        "$ref": "import.schema.json#/$defs/componentSelector"
+      }
+    },
+    "exportBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "blueprints": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "workers": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "settings": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "runners": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "automations": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "scorers": {
+          "$ref": "#/$defs/componentSelectorList"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/nonEmptyString"
+          }
+        }
+      }
+    }
+  }
+}

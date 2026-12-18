@@ -6,17 +6,180 @@
     "sharedBlueprintRef": {
       "type": "string",
       "pattern": "^warp/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
-      "description": "Versioned shared blueprint reference: warp/<name>@<selector>. The runtime validates the version selector."
+      "description": "Versioned Warp-hosted shared blueprint reference: warp/<name>@<selector>. The runtime validates the version selector."
     },
     "sharedWorkerRef": {
       "type": "string",
       "pattern": "^warp/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
-      "description": "Versioned shared worker reference: warp/<roster>/<name>@<selector>. The runtime validates the version selector."
+      "description": "Versioned Warp-hosted shared worker reference: warp/<roster>/<name>@<selector>. The runtime validates the version selector."
     },
     "sharedWorkerName": {
       "type": "string",
       "pattern": "^warp/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$",
-      "description": "Unversioned shared worker name, for worker replacements."
+      "description": "Unversioned Warp-hosted shared worker name, for worker replacements."
+    },
+    "sharedName": {
+      "type": "string",
+      "pattern": "^[^/\\\\:*?\\[\\]\\s]+$",
+      "not": {
+        "enum": [
+          ".",
+          ".."
+        ]
+      },
+      "description": "Plain name for a shared component, bundle, or import label without path separators, glob metacharacters, or whitespace."
+    },
+    "importRef": {
+      "type": "string",
+      "pattern": "^[^/\\\\:*?\\[\\]\\s@]+/[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s](?:[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@]*[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s])?$",
+      "not": {
+        "pattern": "^(warp|team)/|(^|/)\\.\\.?(/|$)"
+      },
+      "description": "Customer-hosted imported component reference: <label>/<name>, where <label> matches imports/<label>.yaml and is not reserved ('warp' or 'team')."
+    },
+    "sharedSourceRefString": {
+      "type": "string",
+      "pattern": "^\\s*([^\\s/@:]+\\s*:\\s*)?[^@/:\\s][^@:]*/[^@/:]+(@[^@]+)?$",
+      "not": {
+        "pattern": "@\\s*[0-9a-f]{64}\\s*$"
+      },
+      "description": "Repository shorthand [<host>:]<owner>/<repo>[@<ref>], for example github.com:acme/shared-components@v1.4.0 or acme/shared-components."
+    },
+    "sharedSourceGitRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\s*[^\\s:-][^\\s:]*\\s*$",
+      "not": {
+        "type": "string",
+        "pattern": "^\\s*[0-9a-f]{64}\\s*$"
+      },
+      "description": "A 40-character lowercase hexadecimal commit SHA, or a branch or tag name. Omit for the default branch HEAD."
+    },
+    "sharedSource": {
+      "description": "Repository hosting a customer-hosted shared-component source: shorthand [<host>:]<owner>/<repo>[@<ref>], or an object with owner, repo, and optional codeForge and ref.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sharedSourceRefString"
+        },
+        {
+          "type": "object",
+          "required": [
+            "owner",
+            "repo"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          },
+          "properties": {
+            "owner": {
+              "$ref": "#/$defs/nonEmptyString",
+              "pattern": "^[^@:]+$",
+              "description": "Repository owner, organization, or namespace (may contain '/' for nested namespaces)."
+            },
+            "repo": {
+              "$ref": "#/$defs/nonEmptyString",
+              "pattern": "^[^/@:]+$",
+              "description": "Repository name without '/', '@', or ':'."
+            },
+            "codeForge": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/codeForge"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Code forge hosting the repository. Required when the Factory declares multiple codeForges."
+            },
+            "ref": {
+              "$ref": "#/$defs/sharedSourceGitRef"
+            }
+          }
+        }
+      ]
+    },
+    "sharedSourcePath": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "pattern": "^/|\\\\|:|(^|/)\\.\\.(/|$)"
+      },
+      "description": "Relative directory inside the source repository containing warp-factory-component-exports.yaml. Must not be absolute or contain '..' segments."
+    },
+    "sharedSourceRef": {
+      "type": "object",
+      "required": [
+        "source",
+        "name"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/sharedSource"
+        },
+        "path": {
+          "$ref": "#/$defs/sharedSourcePath"
+        },
+        "name": {
+          "$ref": "#/$defs/sharedName"
+        }
+      },
+      "description": "Cross-source component reference used inside a shared-component source directory."
+    },
+    "sharedComponentExtends": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/importRef"
+        },
+        {
+          "$ref": "#/$defs/sharedName"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Reference to a customer-hosted shared component: <label>/<name> in a Factory, or plain <name> / { source, path?, name } inside a shared source."
+    },
+    "sharedBlueprintExtends": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sharedBlueprintRef"
+        },
+        {
+          "$ref": "#/$defs/importRef"
+        },
+        {
+          "$ref": "#/$defs/sharedName"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Shared blueprint reference: Warp-hosted warp/<name>@<selector>, Factory import <label>/<name>, or within a shared source plain <name> or { source, path?, name }."
+    },
+    "sharedWorkerExtends": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sharedWorkerRef"
+        },
+        {
+          "$ref": "#/$defs/importRef"
+        },
+        {
+          "$ref": "#/$defs/sharedName"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Shared worker reference: Warp-hosted warp/<roster>/<name>@<selector>, Factory import <label>/<name>, or within a shared source plain <name> or { source, path?, name }."
     },
     "promptParam": {
       "oneOf": [

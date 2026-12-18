@@ -19,6 +19,7 @@ A Factory tree is rooted at the directory containing `factory.yaml`. All paths b
 
 ```text
 factory.yaml                                    # required, exactly one
+imports/<label>.yaml                            # optional; customer-hosted shared-component imports
 stages/<name>.md                                # optional; stage prompt files referenced by blueprint
 workers/<name>/worker.md                        # local worker definitions; see §5.2 for effective worker requirements
 workers/<name>/skills/**                        # optional; skills scoped to a single worker
@@ -41,7 +42,7 @@ benchmarks/<suite-slug>/tasks/<task-slug>.yaml  # optional; benchmark task defin
 ## 3. File Formats
 
 ### YAML files
-`factory.yaml`, `runners/<name>.yaml`, `webhooks/<name>.yaml`, `benchmarks/<suite-slug>/suite.yaml`, and `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` are UTF-8 YAML documents representing a single mapping object. Duplicate mapping keys MUST be rejected.
+`factory.yaml`, `imports/<label>.yaml`, `runners/<name>.yaml`, `webhooks/<name>.yaml`, `benchmarks/<suite-slug>/suite.yaml`, and `benchmarks/<suite-slug>/tasks/<task-slug>.yaml` — as well as `warp-factory-component-exports.yaml`, `settings/<name>.yaml`, and `blueprints/<name>/blueprint.yaml` inside a shared-component source — are UTF-8 YAML documents representing a single mapping object. Duplicate mapping keys MUST be rejected.
 
 ### Markdown files with YAML frontmatter
 `worker.md`, `automation.md`, and `scorer.md` consist of a YAML frontmatter block fenced by `---` lines, followed by a raw Markdown body:
@@ -91,13 +92,13 @@ Skills follow the standard `SKILL.md` directory convention. A worker sees skills
 
 ### 4.1 Shared Factory Components
 
-`extends` lets a Factory reuse a shared component without copying its definition. This specification defines how [workers](#extending-a-shared-worker) and [blueprints](#extending-a-shared-blueprint) use `extends`. Shared-component resolution is an optional runtime capability. The source controls how a reference identifies a component and version; the runtime controls how to fetch and authorize access to it. A runtime MUST report an error if it cannot resolve an authored reference, not silently omit the component. JSON Schema validates the declaration's shape; it does not look up components or validate the expanded Factory.
+`imports/` and `extends` let a Factory reuse shared components without copying their definitions. This specification defines both [Warp hosted shared factory components](#warp-hosted-shared-factory-components) and [customer-hosted shared factory components](#customer-hosted-shared-factory-components). Shared-component resolution is an optional runtime capability. The source controls how a reference identifies a component and version; the runtime controls how to fetch and authorize access to it. A runtime MUST report an error if it cannot resolve an authored reference, not silently omit the component. JSON Schema validates each file's shape; it does not fetch sources or validate the expanded Factory.
 
 Using components or setting parameters does not grant access to repositories, credentials, or integrations. Effective workers run under the consuming Factory's permissions.
 
 #### Warp hosted shared factory components
 
-Warp is the first source defined by this specification. Its references are available in Warp Factories where support is enabled. This section does not define references or access rules for customer-hosted sources.
+Warp is a hosted catalog source available in Warp Factories where support is enabled.
 
 | Component | Reference | Example |
 | --- | --- | --- |
@@ -105,6 +106,49 @@ Warp is the first source defined by this specification. Its references are avail
 | Worker | `warp/<roster>/<name>@<selector>` | `warp/core/task-worker@1.0.0` |
 
 The names and roster match `[a-z0-9][a-z0-9_-]*`. The selector is a Semantic Versioning constraint, such as an exact release (`1.0.0`) or a range (`^1`), or `latest` for the highest stable release. Warp normally selects the highest available, non-withdrawn release admitted by the selector. A new Factory configuration MUST fail if it cannot be resolved or the resolved Factory is invalid. The runtime can retain an already applied valid version that still satisfies the selector if a newer release cannot be applied.
+
+#### Customer-hosted shared factory components
+
+Teams can host their own shared components in any Git repository accessible to the consuming Factory and import them through `imports/<label>.yaml`.
+
+##### Shared-source directory layout
+
+A customer-hosted shared source is a directory rooted at `warp-factory-component-exports.yaml` (at the repository root or a relative `path`). A shared-source directory MUST NOT contain `factory.yaml`.
+
+```text
+warp-factory-component-exports.yaml             # required; schemaVersion and optional named bundles
+blueprints/<name>/blueprint.yaml                # optional; shared blueprint wrapping a top-level `blueprint` key
+blueprints/<name>/stages/<stage>.md             # optional; stage prompt files referenced by that blueprint
+workers/<name>/worker.md                        # optional; shared worker definitions
+workers/<name>/skills/**                        # optional; skills scoped to that shared worker
+settings/<name>.yaml                            # optional; sparse Factory settings blocks
+runners/<name>.yaml                             # optional; shared runner definitions
+automations/<name>/automation.md                # optional; shared automation definitions
+scorers/<slug>/scorer.md                        # optional; shared scorer definitions
+skills/**                                       # optional; shared Factory-wide skills
+```
+
+- `warp-factory-component-exports.yaml` (schema: [`schemas/shared-component-exports.schema.json`](./schemas/shared-component-exports.schema.json)) MUST declare `schemaVersion: "0.2.0"` and may declare `displayName` and named `bundles` mapping bundle names to selector lists per component kind (`blueprints`, `workers`, `settings`, `runners`, `automations`, `scorers`, `skills`).
+- `settings/<name>.yaml` (schema: [`schemas/settings.schema.json`](./schemas/settings.schema.json)) declares a sparse subset of `factory.yaml` settings (excluding `schemaVersion`, `name`, `repositories`, `codeForges`, and `blueprint`) and may declare `extends`.
+
+##### Importing into a Factory (`imports/<label>.yaml`)
+
+Each `imports/<label>.yaml` file (schema: [`schemas/import.schema.json`](./schemas/import.schema.json)) binds one shared-source directory to `<label>`. `<label>` is a plain name without path separators, glob metacharacters, whitespace, or `@`, and MUST NOT be one of the reserved labels `warp` or `team`.
+
+- `source` (required): repository shorthand `[<host>:]<owner>/<repo>[@<ref>]` or object `{ owner, repo, codeForge?, ref? }`. Omit `ref` to track the repository's default branch, or pin a branch, tag, or 40-character lowercase hex commit SHA.
+- `path` (optional): relative directory inside the source repository containing `warp-factory-component-exports.yaml` (no leading `/` or `..` segments).
+- `bundles` (optional): named bundles from `warp-factory-component-exports.yaml` to import directly into the Factory.
+- Per-kind selectors (`blueprints`, `workers`, `settings`, `runners`, `automations`, `scorers`, `skills`): each declares a non-empty `include` list and an optional `exclude` list of component names or name globs (or skill paths/globs for `skills`).
+
+##### References, inheritance, and overrides
+
+- **Factory references (`<label>/<name>`):** Inside a Factory, fields such as `extends`, `worker`, `runner`, `workers` (on scorers), and `staffing` reference an imported component as `<label>/<name>`, where `imports/<label>.yaml` exists.
+- **Direct import overrides (`@<label>/<name>`):** When a Factory imports a component directly via `bundles` or kind selectors, its applied identity is `@<label>/<name>`. To customize it in place without creating a second component, place an override file at the matching `@<label>/<name>` path (for example `workers/@<label>/<name>/worker.md` or `runners/@<label>/<name>.yaml`) that sets `extends: <label>/<name>`.
+- **Source-internal references:** Shared-source directories do not contain `imports/`. Inside a shared source, a component references another component in the same source by plain `<name>`, or in another shared source by an explicit mapping `{ source, path?, name }`.
+- **Whole-key inheritance & chain depth:**
+  - `factory.yaml` and `settings/<name>.yaml` inherit top-level keys from `extends` (single reference or ordered list). Each authored top-level key replaces the inherited value completely; nearer levels take precedence, and sibling blocks at the same depth MUST NOT conflict on the same key. After resolution, `factory.yaml` MUST have an effective `workerDefaults` declaring `model` or `harness`.
+  - Runners, automations, and scorers inherit omitted top-level keys (and Markdown body for automations and scorers) from `extends`. Authored fields replace inherited fields; setting one member of a mutually exclusive group (such as `model` vs `harness`, automation `stage` vs `worker`/per-run overrides, or scorer `workers`/`stages`/`scopeMode`) clears the competing inherited fields.
+  - `extends` chains MUST be acyclic and MUST NOT exceed 2 steps (or 3 steps when the leaf is a Factory `@<label>/<name>` direct-import override).
 
 ### Hook sources and enforcement
 
@@ -123,7 +167,8 @@ The names and roster match `[a-z0-9][a-z0-9_-]*`. The selector is a Semantic Ver
 ## 5. Resources & Cross-File Invariants
 
 ### 5.1 Factory (`factory.yaml`)
-- Declares `schemaVersion`, `name`, `repositories`, and `workerDefaults` (all required).
+- Declares `schemaVersion`, `name`, `repositories`, and `workerDefaults` (all required, except `workerDefaults` may be omitted when `extends` supplies it from a shared [settings block](#customer-hosted-shared-factory-components)).
+- `extends` (optional): one or more imported shared settings references (`<label>/<name>`). Authored top-level keys in `factory.yaml` replace inherited keys.
 - If `codeForges` lists more than one forge, every entry in `repositories` MUST declare `codeForge`. If `codeForges` lists a single forge, repository entries may omit `codeForge` and inherit it.
 - Repositories marked `deferred: true` are attached to the Factory without being eagerly checked out unless listed in a worker/automation `requiredRepos` or requested at launch.
 - Every `requiredRepos` entry on a worker or automation MUST match a repository declared in `factory.yaml` (and MUST specify `codeForge` if the same `owner`/`name` exists on multiple forges).
@@ -146,7 +191,7 @@ A local `workers/<name>/worker.md` can declare `extends` in its frontmatter. Its
 
 Extending a Warp hosted worker does not inherit `hooks` from the shared base. The consuming Factory's [hook sources and enforcement rules](#hook-sources-and-enforcement) still apply.
 
-The shared worker supplies the prompt. The local frontmatter's `params` fills parameters declared by that prompt. A non-empty local Markdown body fills the `additional_instructions` text slot when the shared worker exposes it; it does not replace the prompt. If both the body and `params` set that slot, the body takes precedence. Unknown parameters and unsupported values MUST fail resolution.
+The shared worker supplies the prompt. The local frontmatter's `params` fills parameters declared by that prompt. For a Warp-hosted worker, a non-empty local Markdown body fills the `additional_instructions` text slot when the shared worker exposes it (taking precedence if both body and `params` set that slot). For a customer-hosted shared worker, a non-empty local Markdown body is appended after the resolved base prompt. Unknown parameters and unsupported values MUST fail resolution.
 
 ### 5.3 Blueprint (`factory.yaml` → `blueprint`)
 A `blueprint` defines an explicit, multi-stage orchestration graph driven by workers. It can be declared inline or resolved from a [shared blueprint](#extending-a-shared-blueprint).

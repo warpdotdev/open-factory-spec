@@ -9,8 +9,8 @@
   },
   "properties": {
     "extends": {
-      "$ref": "common.schema.json#/$defs/sharedWorkerRef",
-      "description": "Shared worker to use as the base of this local worker."
+      "$ref": "common.schema.json#/$defs/sharedWorkerExtends",
+      "description": "Shared worker to use as the base of this worker."
     },
     "params": {
       "type": "object",

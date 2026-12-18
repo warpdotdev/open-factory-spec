@@ -67,11 +67,11 @@ blueprint:
 - **Gates:** Checkpoints where work pauses until a human provides input or approval.
 - **Workers & execution:** Stages assigned to the same [`worker`](./workers.md) share one conversation; stages assigned to different workers run as separate child runs with their own models and [`runners`](./runners.md).
 
-## Use Warp hosted shared factory components
+## Use shared factory components
 
-You can extend another factory blueprint with shared factory components.
+You can extend another factory blueprint with shared factory components from either Warp-hosted or customer-hosted sources. Learn more in [the shared factory components spec](../SPEC.md#41-shared-factory-components).
 
-When using [Warp Factories](https://docs.warp.dev/factories/) as your runtime, Warp provides shared blueprints you can extend either as your entire workflow (`blueprint: { extends: warp/core@^1 }`) or as an imported stage in your own blueprint. Learn more in [the shared factory components spec](../SPEC.md#41-shared-factory-components).
+When using [Warp Factories](https://docs.warp.dev/factories/) as your runtime, Warp provides shared blueprints you can extend either as your entire workflow (`blueprint: { extends: warp/core@^1 }`) or as an imported stage in your own blueprint.
 
 This example imports Warp's core blueprint into an `engineering` stage, tracking compatible updates to major version 1 (`^1`). As compatible releases ship, updates to that component, including its stages and default worker settings, are picked up without copying its definition:
 
@@ -87,6 +87,8 @@ blueprint:
         warp/core/task-worker: task-worker
       to: end
 ```
+
+With a customer-hosted shared source declared in `imports/platform.yaml`, extend a shared blueprint using `<label>/<name>` (for example `extends: platform/engineering`).
 
 ## Further reading
 

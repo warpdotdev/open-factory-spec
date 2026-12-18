@@ -36,9 +36,9 @@ typechecks, and linters locally and include verification output in the PR body.
 - **Foreman & specialists:** Exactly one worker in the factory serves as the Foreman (`workerRole: foreman`), acting as the primary entry point and root orchestrator.
 - **Scoped overrides:** Workers inherit defaults from [`factory.yaml`](./factory.md) and can override their model, agent harness, [`runner`](./runners.md), credentials, MCP servers, or network access so permissions stay scoped to the role that needs them.
 
-## Extend a Warp hosted worker
+## Extend a shared worker
 
-With [Warp hosted shared factory components](../SPEC.md#warp-hosted-shared-factory-components), create a local worker that inherits a shared worker's prompt and settings. For example, in `workers/task-worker/worker.md`:
+With [shared factory components](../SPEC.md#41-shared-factory-components), create a local worker that inherits a shared worker's prompt and settings from either a Warp-hosted component (`warp/<roster>/<name>@<selector>`) or a customer-hosted import (`<label>/<name>`). For example, in `workers/task-worker/worker.md`:
 
 ```markdown
 ---
@@ -49,7 +49,7 @@ params:
 ---
 ```
 
-The local worker remains named `task-worker`. To use it in a shared Blueprint, [explicitly select it in that import](./blueprints.md#use-warp-hosted-shared-factory-components). Declaring the worker does not by itself change which worker the Blueprint uses.
+The local worker remains named `task-worker`. To use it in a shared Blueprint, [explicitly select it in that import](./blueprints.md#use-shared-factory-components). Declaring the worker does not by itself change which worker the Blueprint uses.
 
 ## Further reading
 

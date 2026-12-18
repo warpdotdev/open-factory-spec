@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "settings/<name>.yaml (0.2.0)",
+  "description": "Sparse shared Factory settings block inside a shared-component source directory. Each authored top-level key replaces the entire inherited value.",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "extends": {
+      "$ref": "#/$defs/settingsExtends",
+      "description": "One or more base settings blocks in this source (plain name) or another shared source (source mapping)."
+    },
+    "description": {
+      "$ref": "factory.schema.json#/properties/description"
+    },
+    "secrets": {
+      "$ref": "factory.schema.json#/properties/secrets"
+    },
+    "mcpServers": {
+      "$ref": "factory.schema.json#/properties/mcpServers"
+    },
+    "hooks": {
+      "$ref": "factory.schema.json#/properties/hooks"
+    },
+    "networkPolicy": {
+      "$ref": "factory.schema.json#/properties/networkPolicy"
+    },
+    "cloudProviders": {
+      "$ref": "factory.schema.json#/properties/cloudProviders"
+    },
+    "integrations": {
+      "$ref": "factory.schema.json#/properties/integrations"
+    },
+    "workerDefaults": {
+      "$ref": "factory.schema.json#/properties/workerDefaults"
+    },
+    "scorerDefaults": {
+      "$ref": "factory.schema.json#/properties/scorerDefaults"
+    }
+  },
+  "$defs": {
+    "settingsExtendsTarget": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/sharedName"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/sharedSourceRef"
+        }
+      ]
+    },
+    "settingsExtends": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/settingsExtendsTarget"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/settingsExtendsTarget"
+          }
+        }
+      ]
+    }
+  }
+}

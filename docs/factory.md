@@ -63,6 +63,7 @@ scorerDefaults:
 - **Shared defaults:** `workerDefaults` cascade down to [`workers`](./workers.md) and [`automations`](./automations.md), while `scorerDefaults` cascade independently to [`scorers`](./scorers.md).
 - **Credentials & governance:** References managed secrets by name only (values are never stored in files), attaches MCP servers and federated cloud roles, and sets outbound network policies.
 - **Hooks:** Declares ordered hook sources for workers. The example requires a runtime that supports the `cursor` hook format. See [hook inheritance and enforcement](../SPEC.md#hook-sources-and-enforcement).
+- **Shared settings (`extends`):** A Factory can inherit top-level settings from one or more customer-hosted `settings/<name>.yaml` blocks imported via `imports/<label>.yaml` (for example `extends: platform/standard`). See [Customer-hosted shared factory components](../SPEC.md#customer-hosted-shared-factory-components).
 
 ## Further reading
 

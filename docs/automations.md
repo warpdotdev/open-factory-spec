@@ -35,6 +35,7 @@ Link any resulting specification or pull request back to the issue.
 - **Event, webhook, and cron triggers:** Automations can listen to code forges and issue trackers (such as GitHub, GitLab, Linear, Jira, or Slack), custom [`webhooks`](./webhooks.md), or UTC cron schedules.
 - **Scoped filters:** Optional filters narrow which repositories, labels, teams, or payload fields start a run so routine noise is ignored.
 - **Dispatch target:** An automation sends work either to a [`worker`](./workers.md) (defaulting to the Foreman) or directly into a [`blueprint`](./blueprints.md) stage.
+- **Shared automations:** An automation can inherit from a customer-hosted shared automation via `extends: <alias>/<name>` or override an imported one in place at `automations/@<alias>/<name>/automation.md`. See [Customer-hosted shared Factory components](../SPEC.md#customer-hosted-shared-factory-components).
 
 ## Further reading
 

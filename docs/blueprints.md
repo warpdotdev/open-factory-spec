@@ -67,11 +67,9 @@ blueprint:
 - **Gates:** Checkpoints where work pauses until a human provides input or approval.
 - **Workers & execution:** Stages assigned to the same [`worker`](./workers.md) share one conversation; stages assigned to different workers run as separate child runs with their own models and [`runners`](./runners.md).
 
-## Use Warp hosted shared factory components
+## Use shared Factory components
 
-You can extend another factory blueprint with shared factory components.
-
-When using [Warp Factories](https://docs.warp.dev/factories/) as your runtime, Warp provides shared blueprints you can extend either as your entire workflow (`blueprint: { extends: warp/core@^1 }`) or as an imported stage in your own blueprint. Learn more in [the shared factory components spec](../SPEC.md#41-shared-factory-components).
+You can extend a Blueprint from either a Warp-hosted or a customer-hosted [shared Factory component](../SPEC.md#41-shared-factory-components), either as your entire workflow (`blueprint: { extends: warp/core@^1 }` or `blueprint: { extends: platform/eng-workflow }`) or as an imported stage in your own Blueprint.
 
 This example imports Warp's core blueprint into an `engineering` stage, tracking compatible updates to major version 1 (`^1`). As compatible releases ship, updates to that component, including its stages and default worker settings, are picked up without copying its definition:
 

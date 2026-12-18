@@ -44,6 +44,7 @@ Evaluate the completed `implement` stage run as a strict maintainer:
 
 - **Rubric + classification:** YAML frontmatter defines which [`workers`](./workers.md), [`blueprint`](./blueprints.md) stages, or end-to-end tasks to evaluate, the possible classification labels (`0`–`1`), the passing threshold, and what percentage of runs to sample; the Markdown body defines the judging rubric.
 - **Independent judge configuration:** Scorers inherit their default model and sandbox from `scorerDefaults` in [`factory.yaml`](./factory.md), separate from production coding workers.
+- **Shared scorers:** A scorer can inherit from a customer-hosted shared scorer via `extends: <alias>/<name>` (including names with interior spaces such as `extends: factory-dev/Change Requested`) or override an imported one in place at `scorers/@<alias>/<name>/scorer.md`. See [Customer-hosted shared Factory components](../SPEC.md#customer-hosted-shared-factory-components).
 
 ## Further reading
 

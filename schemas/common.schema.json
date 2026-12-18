@@ -3,20 +3,137 @@
   "title": "Shared Open Factory Spec Definitions (0.2.0)",
   "description": "Reusable definitions shared across Open Factory Spec 0.2.0 documents.",
   "$defs": {
-    "sharedBlueprintRef": {
+    "sharedPlainName": {
       "type": "string",
-      "pattern": "^warp/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
-      "description": "Versioned shared blueprint reference: warp/<name>@<selector>. The runtime validates the version selector."
+      "pattern": "^[^/\\\\:*?\\[\\]\\s]+$",
+      "not": {
+        "enum": [
+          ".",
+          ".."
+        ]
+      },
+      "description": "Space-free shared component identifier used for import aliases, bundle names, and settings/<name>.yaml names."
+    },
+    "sharedComponentName": {
+      "type": "string",
+      "pattern": "^[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s](?:[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@]*[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s])?$",
+      "not": {
+        "enum": [
+          ".",
+          ".."
+        ]
+      },
+      "description": "Shared component name. Interior spaces are allowed; leading/trailing whitespace, control characters, @, and path/glob delimiters are rejected."
+    },
+    "sharedImportRef": {
+      "type": "string",
+      "pattern": "^[^/\\\\:*?\\[\\]\\s@]+/[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s](?:[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@]*[^/\\\\:*?\\[\\]\\x00-\\x1f\\x7f-\\x9f@\\s])?$",
+      "not": {
+        "pattern": "^(warp|team)/|(^|/)\\.\\.?(/|$)"
+      },
+      "description": "Customer-hosted shared component reference: <alias>/<name> without a leading @. Interior spaces are allowed in <name>; <alias> must be space-free and cannot be warp or team."
+    },
+    "sharedSettingsImportRef": {
+      "type": "string",
+      "pattern": "^[^/\\\\:*?\\[\\]\\s@]+/[^/\\\\:*?\\[\\]\\s@]+$",
+      "not": {
+        "pattern": "^(warp|team)/|(^|/)\\.\\.?(/|$)"
+      },
+      "description": "Customer-hosted shared settings reference: <alias>/<name> without a leading @. Both <alias> and <name> must be space-free; <alias> cannot be warp or team."
+    },
+    "sharedSourceRef": {
+      "type": "object",
+      "required": [
+        "source",
+        "name"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "source": {
+          "$ref": "import.schema.json#/$defs/source"
+        },
+        "path": {
+          "$ref": "import.schema.json#/$defs/sourcePath"
+        },
+        "name": {
+          "$ref": "#/$defs/sharedComponentName"
+        }
+      },
+      "description": "Mapping-form reference to a customer-hosted shared component in another source: { source, path?, name }."
+    },
+    "sharedSettingsSourceRef": {
+      "type": "object",
+      "required": [
+        "source",
+        "name"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "source": {
+          "$ref": "import.schema.json#/$defs/source"
+        },
+        "path": {
+          "$ref": "import.schema.json#/$defs/sourcePath"
+        },
+        "name": {
+          "$ref": "#/$defs/sharedPlainName"
+        }
+      },
+      "description": "Mapping-form reference to a customer-hosted shared settings block in another source: { source, path?, name }."
+    },
+    "sharedComponentExtends": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sharedImportRef"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Customer-hosted shared component reference in <alias>/<name> or { source, path?, name } form."
+    },
+    "sharedBlueprintRef": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^warp/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
+          "description": "Versioned Warp-hosted shared blueprint reference: warp/<name>@<selector>. The runtime validates the version selector."
+        },
+        {
+          "$ref": "#/$defs/sharedImportRef"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Shared blueprint reference: warp/<name>@<selector>, <alias>/<name>, or { source, path?, name }."
     },
     "sharedWorkerRef": {
-      "type": "string",
-      "pattern": "^warp/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
-      "description": "Versioned shared worker reference: warp/<roster>/<name>@<selector>. The runtime validates the version selector."
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^warp/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*@[^@\\s][^@\\r\\n]*$",
+          "description": "Versioned Warp-hosted shared worker reference: warp/<roster>/<name>@<selector>. The runtime validates the version selector."
+        },
+        {
+          "$ref": "#/$defs/sharedImportRef"
+        },
+        {
+          "$ref": "#/$defs/sharedSourceRef"
+        }
+      ],
+      "description": "Shared worker reference: warp/<roster>/<name>@<selector>, <alias>/<name>, or { source, path?, name }."
     },
     "sharedWorkerName": {
       "type": "string",
       "pattern": "^warp/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$",
-      "description": "Unversioned shared worker name, for worker replacements."
+      "description": "Unversioned Warp-hosted shared worker name, for worker replacements."
     },
     "promptParam": {
       "oneOf": [
@@ -423,11 +540,11 @@
     },
     "modelDefault": {
       "$ref": "#/$defs/nonEmptyString",
-      "description": "Model identifier shorthand for the runtime's default harness. Mutually exclusive with harness."
+      "description": "Model identifier (or router:<alias>/<name> for a shared model router where supported) shorthand for the runtime's default harness. Mutually exclusive with harness."
     },
     "modelOverride": {
       "$ref": "#/$defs/nullableNonEmptyString",
-      "description": "Model identifier shorthand for the runtime's default harness, or null to inherit. Mutually exclusive with harness."
+      "description": "Model identifier (or router:<alias>/<name> for a shared model router where supported) shorthand for the runtime's default harness, or null to inherit. Mutually exclusive with harness."
     },
     "modelXorHarnessRequired": {
       "oneOf": [
@@ -455,7 +572,7 @@
     },
     "runnerRef": {
       "$ref": "#/$defs/nullableNonEmptyString",
-      "description": "Name of a runner declared under runners/<name>.yaml, or null to inherit."
+      "description": "Name of a local runner declared under runners/<name>.yaml, a shared runner reference (<alias>/<name>), or null to inherit."
     },
     "requiredRepos": {
       "type": "array",

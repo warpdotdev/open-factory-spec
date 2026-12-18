@@ -32,6 +32,7 @@ setupCommands:
 - **Multi-platform sandboxes:** Runners support Linux containers, macOS, and Windows so teams can pair lightweight Linux sandboxes with general tasks while reserving macOS or GPU-capable setups for specialized builds.
 - **Repeatable setup:** Compute sizing, container images, and shell setup commands live in version control so every run starts from a consistent environment.
 - **Interactive verification:** Runners can optionally enable computer-use / GUI tooling so workers can verify web or desktop changes visually.
+- **Shared runners:** A runner can inherit from a customer-hosted shared runner via `extends: <alias>/<name>`, override an imported one in place at `runners/@<alias>/<name>.yaml`, or be referenced directly as `runner: <alias>/<name>`. See [Customer-hosted shared Factory components](../SPEC.md#customer-hosted-shared-factory-components).
 
 ## Further reading
 
